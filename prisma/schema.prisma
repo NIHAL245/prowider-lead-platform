@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum ServiceCode {
+  SERVICE_1
+  SERVICE_2
+  SERVICE_3
+}
+enum AllocationStatus {
+  ALLOCATED
+  PENDING
+}
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+enum NotificationStatus {
+  NOT_CONFIGURED
+  PENDING
+  FAILED
+  SENT
+}
+model Service {
+  id String @id @default(cuid())
+  code ServiceCode @unique
+  name String
+  providers ProviderService[]
+  leads Lead[]
+}
+model Provider {
+  id String @id @default(cuid())
+  name String @unique
+  active Boolean @default(true)
+  quota Int @default(10)
+  quotaResetAt DateTime @default(now())
+  subscriptionActive Boolean @default(false)
+  services ProviderService[]
+  assignments LeadAssignment[]
+  payments Payment[]
+  createdAt DateTime @default(now())
+}
+model ProviderService {
+  providerId String
+  serviceId String
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  @@id([providerId, serviceId])
+}
+model Lead {
+  id String @id @default(cuid())
+  customerName String
+  mobile String
+  city String
+  description String
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id])
+  status AllocationStatus @default(PENDING)
+  pendingReason String?
+  createdAt DateTime @default(now())
+  assignments LeadAssignment[]
+  @@unique([mobile, serviceId])
+}
+model LeadAssignment {
+  id String @id @default(cuid())
+  leadId String
+  providerId String
+  receivedAt DateTime @default(now())
+  notificationStatus NotificationStatus @default(NOT_CONFIGURED)
+  notificationError String?
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  provider Provider @relation(fields: [providerId], references: [id])
+  @@unique([leadId, providerId])
+  @@index([providerId, receivedAt])
+}
+model RotationState {
+  serviceCode ServiceCode @id
+  cursor Int @default(0)
+  updatedAt DateTime @updatedAt
+}
+model Payment {
+  id String @id @default(cuid())
+  providerId String
+  provider Provider @relation(fields: [providerId], references: [id])
+  status PaymentStatus @default(PENDING)
+  amount Int @default(0)
+  createdAt DateTime @default(now())
+  events PaymentEvent[]
+}
+model PaymentEvent {
+  id String @id @default(cuid())
+  eventId String @unique
+  paymentId String
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  outcome String
+  processedAt DateTime @default(now())
+  payload Json
+}
+
+
+

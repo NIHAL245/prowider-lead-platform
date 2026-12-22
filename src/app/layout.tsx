@@ -1,0 +1,2 @@
+import "./globals.css";
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body><header className="nav"><a className="brand" href="/">prowider<span>.</span></a><nav><a href="/request-service">Request service</a><a href="/dashboard">Dashboard</a><a href="/test-tools">Test tools</a></nav></header>{children}<footer>PROWIDER · Lead distribution demo</footer></body></html>}
