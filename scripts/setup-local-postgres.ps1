@@ -33,7 +33,7 @@ DATABASE_URL="postgresql://postgres:$escapedPassword@localhost:5432/prowider?sch
 WEBHOOK_SECRET="$webhookSecret"
 TEST_TOOLS_KEY="$testKey"
 NOTIFICATION_WEBHOOK_URL=""
-"@ | Set-Content -LiteralPath '.env' -Encoding utf8
+"@ | Set-Content -LiteralPath '.env' -Encoding Ascii
 } finally {
   Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
   $password = $null
@@ -45,3 +45,4 @@ pnpm db:seed
 if ($LASTEXITCODE -ne 0) { throw 'Provider seed failed.' }
 Write-Host "Database ready. Test tools key: $testKey"
 Write-Host 'Restart the app if it is already running so Next.js loads the new .env.'
+
